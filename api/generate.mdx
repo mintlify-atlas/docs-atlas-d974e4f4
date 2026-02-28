@@ -76,7 +76,7 @@ The endpoint implements a request queue system with a maximum of 20 concurrent r
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://gitread.com/api/generate \
+curl -X POST https://gitread.dev/api/generate \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_AUTH_TOKEN" \
   -d '{
@@ -103,7 +103,7 @@ console.log(data.readme);
 import requests
 
 response = requests.post(
-    'https://gitread.com/api/generate',
+    'https://gitread.dev/api/generate',
     json={'repoUrl': 'https://github.com/facebook/react'},
     headers={'Authorization': 'Bearer YOUR_AUTH_TOKEN'}
 )

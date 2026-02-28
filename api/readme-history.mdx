@@ -42,7 +42,7 @@ This endpoint requires authentication. Include valid Clerk authentication creden
 <CodeGroup>
 
 ```bash cURL
-curl -X GET https://gitread.com/api/readme-history \
+curl -X GET https://gitread.dev/api/readme-history \
   -H "Authorization: Bearer YOUR_AUTH_TOKEN"
 ```
 
@@ -62,7 +62,7 @@ console.log(`You have ${data.history.length} saved READMEs`);
 import requests
 
 response = requests.get(
-    'https://gitread.com/api/readme-history',
+    'https://gitread.dev/api/readme-history',
     headers={'Authorization': 'Bearer YOUR_AUTH_TOKEN'}
 )
 
@@ -156,7 +156,7 @@ This endpoint requires authentication. Include valid Clerk authentication creden
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://gitread.com/api/readme-history \
+curl -X POST https://gitread.dev/api/readme-history \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_AUTH_TOKEN" \
   -d '{
@@ -187,7 +187,7 @@ if (data.success) {
 import requests
 
 response = requests.post(
-    'https://gitread.com/api/readme-history',
+    'https://gitread.dev/api/readme-history',
     json={
         'repoUrl': 'https://github.com/facebook/react',
         'readmeContent': '# React\n\nA JavaScript library...'

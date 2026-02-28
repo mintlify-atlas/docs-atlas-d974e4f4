@@ -34,7 +34,7 @@ This endpoint requires authentication. Include valid Clerk authentication creden
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://gitread.com/api/create-checkout-session \
+curl -X POST https://gitread.dev/api/create-checkout-session \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_AUTH_TOKEN" \
   -d '{
@@ -64,7 +64,7 @@ if (data.url) {
 import requests
 
 response = requests.post(
-    'https://gitread.com/api/create-checkout-session',
+    'https://gitread.dev/api/create-checkout-session',
     json={'credits': 10},
     headers={'Authorization': 'Bearer YOUR_AUTH_TOKEN'}
 )
@@ -170,7 +170,7 @@ This endpoint requires authentication. Include valid Clerk authentication creden
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://gitread.com/api/verify-payment \
+curl -X POST https://gitread.dev/api/verify-payment \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_AUTH_TOKEN" \
   -d '{
@@ -201,7 +201,7 @@ if (data.success) {
 import requests
 
 response = requests.post(
-    'https://gitread.com/api/verify-payment',
+    'https://gitread.dev/api/verify-payment',
     json={'sessionId': 'cs_test_a1b2c3d4...'},
     headers={'Authorization': 'Bearer YOUR_AUTH_TOKEN'}
 )

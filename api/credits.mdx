@@ -22,7 +22,7 @@ This endpoint requires authentication. Include valid Clerk authentication creden
 <CodeGroup>
 
 ```bash cURL
-curl -X GET https://gitread.com/api/credits \
+curl -X GET https://gitread.dev/api/credits \
   -H "Authorization: Bearer YOUR_AUTH_TOKEN"
 ```
 
@@ -42,7 +42,7 @@ console.log(`You have ${data.credits} credits`);
 import requests
 
 response = requests.get(
-    'https://gitread.com/api/credits',
+    'https://gitread.dev/api/credits',
     headers={'Authorization': 'Bearer YOUR_AUTH_TOKEN'}
 )
 
@@ -113,7 +113,7 @@ This endpoint requires authentication. Include valid Clerk authentication creden
 <CodeGroup>
 
 ```bash cURL
-curl -X POST https://gitread.com/api/credits \
+curl -X POST https://gitread.dev/api/credits \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_AUTH_TOKEN" \
   -d '{
@@ -142,7 +142,7 @@ if (data.success) {
 import requests
 
 response = requests.post(
-    'https://gitread.com/api/credits',
+    'https://gitread.dev/api/credits',
     json={'credits': 10},
     headers={'Authorization': 'Bearer YOUR_AUTH_TOKEN'}
 )
