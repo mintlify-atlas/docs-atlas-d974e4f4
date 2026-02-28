@@ -1,0 +1,97 @@
+{
+  "projectType": "saas",
+  "projectName": "GitRead",
+  "projectDescription": "AI-powered application that automatically generates professional README files for GitHub repositories.",
+  "theme": "mint",
+  "primaryColor": "#6366f1",
+  "lightColor": "#818cf8",
+  "darkColor": "#4f46e5",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "how-it-works"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/ai-generation",
+              "features/credit-system",
+              "features/history-editor",
+              "features/integrations"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/authentication",
+              "guides/local-development",
+              "guides/deployment",
+              "guides/environment-variables"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/generate",
+              "api/credits",
+              "api/readme-history",
+              "api/payments"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Resources",
+        "groups": [
+          {
+            "group": "Help",
+            "pages": [
+              "resources/faq",
+              "resources/troubleshooting",
+              "resources/support"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "AI-Powered README Generation using Google Gemini",
+    "GitHub Repository Analysis with gitingest",
+    "User Authentication via Clerk",
+    "Credit-based System with Stripe Integration",
+    "README History and Interactive Editor",
+    "Light/Dark Theme Toggle",
+    "URL-based Repository Input",
+    "Multi-domain Support"
+  ],
+  "publicApiSurface": [
+    "POST /api/generate - Generate README from repository URL",
+    "GET /api/credits - Fetch user credit balance",
+    "POST /api/credits - Update user credits",
+    "POST /api/create-checkout-session - Create Stripe checkout",
+    "POST /api/verify-payment - Verify Stripe payment",
+    "GET /api/readme-history - Retrieve user's README history",
+    "POST /api/readme-history - Save generated README to history"
+  ]
+}
