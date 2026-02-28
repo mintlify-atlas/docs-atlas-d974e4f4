@@ -1,0 +1,221 @@
+---
+title: Generate README
+description: Generate a README file for a GitHub repository using AI
+---
+
+## POST /api/generate
+
+Generates a professional README file for a GitHub repository using AI. The endpoint analyzes the repository structure, files, and content to create comprehensive documentation.
+
+### Authentication
+
+This endpoint requires authentication. Include valid Clerk authentication credentials in your request.
+
+### Request queueing
+
+The endpoint implements a request queue system with a maximum of 20 concurrent requests. If the queue is full, the endpoint returns a 429 status code. Requests are processed sequentially to manage server load.
+
+### Request body
+
+<ParamField body="repoUrl" type="string" required>
+  The GitHub repository URL to generate a README for. Must be a valid GitHub repository URL in the format: `https://github.com/username/repository`
+</ParamField>
+
+### Response
+
+<ResponseField name="readme" type="string">
+  The generated README content in Markdown format
+</ResponseField>
+
+<ResponseField name="inputTokens" type="number">
+  The number of tokens used from the repository content analysis
+</ResponseField>
+
+<ResponseField name="outputTokens" type="number">
+  The number of tokens in the generated README
+</ResponseField>
+
+<ResponseField name="warnings" type="array">
+  Any warnings generated during repository analysis
+</ResponseField>
+
+<ResponseField name="limits" type="object">
+  Repository size and token limits
+  
+  <ResponseField name="max_file_size" type="string">
+    Maximum file size that can be processed
+  </ResponseField>
+  
+  <ResponseField name="max_total_size" type="string">
+    Maximum total repository size
+  </ResponseField>
+  
+  <ResponseField name="max_files" type="number">
+    Maximum number of files that can be processed
+  </ResponseField>
+  
+  <ResponseField name="max_directory_depth" type="number">
+    Maximum directory depth that will be analyzed
+  </ResponseField>
+  
+  <ResponseField name="max_input_tokens" type="number">
+    Maximum input tokens allowed (default: 900,000)
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="queuePosition" type="number">
+  Position in the request queue (only returned if request is queued)
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Queue status message (only returned if request is queued)
+</ResponseField>
+
+### Code examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://gitread.com/api/generate \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_AUTH_TOKEN" \
+  -d '{
+    "repoUrl": "https://github.com/facebook/react"
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch('/api/generate', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    repoUrl: 'https://github.com/facebook/react'
+  })
+});
+
+const data = await response.json();
+console.log(data.readme);
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    'https://gitread.com/api/generate',
+    json={'repoUrl': 'https://github.com/facebook/react'},
+    headers={'Authorization': 'Bearer YOUR_AUTH_TOKEN'}
+)
+
+data = response.json()
+print(data['readme'])
+```
+
+</CodeGroup>
+
+### Response examples
+
+<CodeGroup>
+
+```json Success
+{
+  "readme": "# React\n\nA JavaScript library for building user interfaces...\n",
+  "inputTokens": 45000,
+  "outputTokens": 850,
+  "warnings": [],
+  "limits": {
+    "max_file_size": "10MB",
+    "max_total_size": "100MB",
+    "max_files": 10000,
+    "max_directory_depth": 10,
+    "max_input_tokens": 900000
+  }
+}
+```
+
+```json Queued
+{
+  "message": "Your request is in the queue.",
+  "queuePosition": 3
+}
+```
+
+</CodeGroup>
+
+### Error responses
+
+<ResponseField name="error" type="string">
+  Error message describing what went wrong
+</ResponseField>
+
+#### Status codes
+
+<ResponseField name="400" type="Bad Request">
+  Invalid repository URL, repository not found, or token limit exceeded
+  
+  **Common errors:**
+  - `Invalid repository URL. Please provide a valid GitHub repository URL in the format: https://github.com/username/repository`
+  - `Repository content exceeds maximum token limit of 900,000 tokens (estimated X tokens)`
+</ResponseField>
+
+<ResponseField name="401" type="Unauthorized">
+  Authentication required. User must be signed in.
+  
+  **Error message:**
+  - `Authentication required. Please sign in to generate README files.`
+</ResponseField>
+
+<ResponseField name="402" type="Payment Required">
+  Insufficient credits to generate README
+  
+  **Error message:**
+  - `Insufficient credits. Please purchase more credits to continue.`
+</ResponseField>
+
+<ResponseField name="429" type="Too Many Requests">
+  Server is at maximum capacity. The request queue is full.
+  
+  **Error message:**
+  - `🚦 Server is busy. Please try again in a few moments.`
+</ResponseField>
+
+<ResponseField name="500" type="Internal Server Error">
+  Server error during README generation
+  
+  **Common errors:**
+  - `OpenRouter API key is not configured. Please set OPENROUTER_API_KEY in your environment variables.`
+  - `Error processing repository. Please check the URL and try again.`
+  - `API rate limit exceeded. Please try again later.`
+  - `Request timed out. Please try a smaller repository.`
+</ResponseField>
+
+### Credits
+
+Each successful README generation consumes **1 credit** from your account. Credits are deducted after the README is successfully generated. If generation fails, no credits are consumed.
+
+### Repository requirements
+
+- Must be a public GitHub repository
+- Repository URL must use HTTPS protocol
+- Maximum repository size and file count are enforced (see limits in response)
+- Maximum input tokens: 900,000 (approximately 675,000 words)
+
+### AI model
+
+README files are generated using Google's Gemini 2.5 Pro model via OpenRouter. The AI analyzes:
+
+- Repository structure and file tree
+- Source code content
+- Project metadata
+- Existing documentation
+
+The generated README includes:
+
+- Project title and description
+- DeepWiki badge for interactive documentation
+- Installation instructions
+- Usage examples
+- API documentation (if applicable)
+- Contributing guidelines
+- License information

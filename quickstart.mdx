@@ -1,80 +1,204 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Generate your first professional README in under 2 minutes
 ---
 
-## Get started in three steps
+## Get started with GitRead
 
-Get your documentation site running locally and make your first customization.
+This guide will walk you through creating your first AI-generated README file for any public GitHub repository.
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Sign up for an account">
+    Navigate to [gitread.dev](https://gitread.dev) and click **Sign In** in the top-right corner.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    You can sign up using:
+    - Email and password
+    - GitHub OAuth
+    - Google OAuth
 
-### Step 2: Deploy your changes
+    <Note>
+      New users automatically receive **1 free credit** to generate their first README.
+    </Note>
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Enter a GitHub repository URL">
+    Once signed in, you'll see the main input field. Paste any public GitHub repository URL:
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    ```
+    https://github.com/username/repository
+    ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    **Try an example repository:**
+    - Click one of the example buttons below the input field
+    - Examples include: `vmath20/IsoPath`, `marktext/marktext`, `3b1b/manim`
 
-### Step 3: Go live
+    <Warning>
+      GitRead only works with **public repositories**. Private repositories will return an error.
+    </Warning>
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Generate your README">
+    Click the **Generate ✨** button to start the process.
+
+    GitRead will:
+    1. Validate your repository URL
+    2. Check your credit balance (1 credit will be deducted)
+    3. Analyze the repository structure and content
+    4. Generate a professional README using AI
+
+    The generation process typically takes **30-60 seconds** depending on repository size.
+
+    <Info>
+      A progress indicator will show while your README is being generated. Don't close the tab during this process.
+    </Info>
+  </Step>
+
+  <Step title="View and edit your README">
+    Once generated, your README appears with two view modes:
+
+    **Preview mode**: See how your README will look when rendered on GitHub
+
+    **Markdown mode**: View and edit the raw markdown content
+
+    ```typescript
+    // Toggle between modes using the buttons above the editor
+    const [viewMode, setViewMode] = useState<'markdown' | 'preview'>('preview')
+    ```
+
+    You can make any edits directly in the markdown editor.
+  </Step>
+
+  <Step title="Copy or download your README">
+    When you're satisfied with the result:
+
+    **Copy to clipboard**: Click the **Copy** button to copy the markdown
+
+    **Download as file**: Click **Download** to save as `README.md`
+
+    ```typescript
+    // The download creates a proper .md file
+    const blob = new Blob([readme], { type: 'text/markdown' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'README.md'
+    a.click()
+    ```
+  </Step>
+</Steps>
+
+## Managing your credits
+
+GitRead uses a credit-based system:
+
+- **Initial credit**: New users get 1 free credit
+- **Cost per README**: 1 credit per generation
+- **Viewing credits**: Your credit balance appears in the top-right corner
+
+### Purchasing credits
+
+When you run out of credits:
+
+1. A modal will appear with purchase options
+2. Select your desired credit package (2, 5, or 10 credits)
+3. Click **Add credits** to proceed to Stripe checkout
+4. Complete the payment
+5. Credits are added to your account immediately
+
+<CodeGroup>
+```typescript app/page.tsx
+const handleBuyCredits = async (creditAmount: number) => {
+  const response = await fetch('/api/create-checkout-session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ credits: creditAmount }),
+  });
+
+  const data = await response.json();
+  if (data.url) {
+    window.location.href = data.url;
+  }
+};
+```
+</CodeGroup>
+
+## Viewing your README history
+
+All your generated READMEs are automatically saved:
+
+1. Click **Show History** below the main interface
+2. Browse your previously generated READMEs
+3. Click **View README** on any item to load it
+4. The repository URL and timestamp are shown for each entry
+
+```typescript
+// READMEs are stored in Supabase with full history
+const { data, error } = await supabase
+  .from('generated_readmes')
+  .select('*')
+  .eq('user_id', userId)
+  .order('created_at', { ascending: false })
+```
+
+## Repository limitations
+
+GitRead has the following limits to ensure optimal performance:
+
+- **Maximum input tokens**: 900,000 tokens (~675,000 words)
+- **Maximum file size**: Varies based on configuration
+- **Maximum files**: Repository file count limit
+- **Maximum depth**: Directory nesting limit
+
+<Warning>
+  If your repository exceeds these limits, you'll receive a detailed error message with specific limit information.
+</Warning>
+
+## Rate limiting
+
+To prevent abuse and ensure fair usage:
+
+- **Cooldown period**: 5 seconds between generations
+- **Queue system**: If the server is busy, you'll see your position in the queue
+- **Maximum queue size**: 20 concurrent requests
+
+```typescript
+// Built-in rate limiting
+const COOLDOWN_PERIOD = 5 // 5 seconds cooldown
+if (isButtonCooldown) {
+  setErrorMessage(`⏱️ Please wait ${cooldownSeconds} second(s) before generating another README.`);
+  return;
+}
+```
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card
+    title="How it works"
+    icon="gears"
+    href="/how-it-works"
+  >
+    Understand the technical architecture behind GitRead
+  </Card>
+  <Card
+    title="Features"
+    icon="stars"
+    href="/features/ai-generation"
+  >
+    Explore all of GitRead's powerful features
+  </Card>
+  <Card
+    title="Local development"
+    icon="code"
+    href="/guides/local-development"
+  >
+    Set up GitRead locally for development
+  </Card>
+  <Card
+    title="API reference"
+    icon="brackets-curly"
+    href="/api/overview"
+  >
+    Explore the API endpoints and integration options
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

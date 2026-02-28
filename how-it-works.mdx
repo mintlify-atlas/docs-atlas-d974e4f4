@@ -1,0 +1,479 @@
+---
+title: How it works
+description: Technical architecture and workflow of GitRead's AI-powered README generation system
+---
+
+## Architecture overview
+
+GitRead uses a multi-service architecture to transform GitHub repositories into professional README files. The system combines Next.js for the frontend and API layer, a Python microservice for repository ingestion, and AI models for content generation.
+
+```mermaid
+graph LR
+    A[User] --> B[Next.js Frontend]
+    B --> C[Next.js API]
+    C --> D[Python Ingestion Service]
+    C --> E[OpenRouter API]
+    E --> F[Google Gemini]
+    C --> G[Supabase]
+    C --> H[Clerk Auth]
+    C --> I[Stripe]
+```
+
+## Request flow
+
+Here's what happens when you generate a README:
+
+<Steps>
+  <Step title="User submits repository URL">
+    The user enters a GitHub repository URL in the frontend and clicks **Generate**.
+
+    ```typescript app/page.tsx
+    const handleSubmit = async (e: React.FormEvent) => {
+      e.preventDefault()
+      let trimmedRepoUrl = repoUrl.endsWith('/') ? repoUrl.slice(0, -1) : repoUrl
+      const repo = trimmedRepoUrl.replace('https://github.com/', '')
+      
+      // Validate and submit to API
+      const response = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ repoUrl: trimmedRepoUrl }),
+      })
+    }
+    ```
+
+    The frontend performs basic validation and checks the user's credit balance before proceeding.
+  </Step>
+
+  <Step title="API validates request">
+    The Next.js API route (`/api/generate`) receives the request and performs security checks:
+
+    ```typescript app/api/generate/route.ts
+    // Authentication check
+    const { userId } = getAuth(req)
+    if (!userId) {
+      return NextResponse.json({ 
+        error: "Authentication required. Please sign in to generate README files."
+      }, { status: 401 })
+    }
+
+    // URL validation
+    function isValidGitHubUrl(url: string): boolean {
+      const parsedUrl = new URL(url)
+      return (
+        parsedUrl.protocol === 'https:' &&
+        parsedUrl.hostname === 'github.com' &&
+        parsedUrl.pathname.split('/').length >= 3
+      )
+    }
+    ```
+
+    The API verifies:
+    - User authentication via Clerk
+    - Valid GitHub URL format
+    - Sufficient credit balance
+    - Rate limiting and queue position
+  </Step>
+
+  <Step title="Repository ingestion">
+    The API calls a Python microservice hosted at `https://gitread-api.onrender.com/ingest`.
+
+    ```typescript app/api/generate/route.ts
+    const pythonApiUrl = "https://gitread-api.onrender.com/ingest";
+    const pythonApiKey = process.env.PYTHON_API_KEY!;
+
+    const response = await fetch(pythonApiUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": pythonApiKey,
+      },
+      body: JSON.stringify({ repo_url: repoUrl }),
+    });
+    ```
+
+    The Python service uses the `gitingest` library to:
+    - Clone the repository
+    - Analyze the directory structure
+    - Extract and summarize file contents
+    - Estimate token counts
+
+    ```python scripts/git_ingest.py
+    from gitingest import ingest
+    
+    def process_repo(repo_url):
+        summary, tree, content = ingest(repo_url)
+        
+        # Extract estimated token count
+        match = re.search(r"Estimated tokens:\s*([\d.]+)k", summary)
+        if match:
+            estimated_tokens = int(float(match.group(1)) * 1000)
+            
+            # Check token limit
+            if estimated_tokens > MAX_INPUT_TOKENS:
+                return {"error": "Token limit exceeded"}
+        
+        return {
+            "content": content,
+            "summary": summary,
+            "tree": tree,
+            "estimated_tokens": estimated_tokens
+        }
+    ```
+  </Step>
+
+  <Step title="AI generation">
+    The processed repository data is sent to Google's Gemini model via OpenRouter.
+
+    ```typescript app/api/generate/route.ts
+    const client = new OpenAI({
+      baseURL: "https://openrouter.ai/api/v1",
+      apiKey: process.env.OPENROUTER_API_KEY,
+    })
+
+    const prompt = `Make a README for the following GitHub repository.
+    
+    Summary:
+    ${gitIngestOutput.summary}
+    
+    Tree:
+    ${gitIngestOutput.tree}
+    
+    Content:
+    ${gitIngestOutput.content}`
+
+    const response = await client.chat.completions.create({
+      model: "google/gemini-2.5-pro-preview-03-25",
+      messages: [
+        { role: "system", content: "You are an expert technical writer." },
+        { role: "user", content: prompt }
+      ]
+    })
+    ```
+
+    The AI analyzes the repository structure, code patterns, and documentation to generate a comprehensive README.
+  </Step>
+
+  <Step title="Credit deduction and storage">
+    After successful generation, the system updates the user's credits and saves the README:
+
+    ```typescript app/api/generate/route.ts
+    // Deduct credit
+    const { data, error } = await supabaseAdmin
+      .from('user_credits')
+      .select('credits')
+      .eq('user_id', userId)
+      .single()
+
+    const newCredits = (data?.credits || 1) - 1
+
+    await supabaseAdmin
+      .from('user_credits')
+      .upsert({
+        user_id: userId,
+        credits: newCredits,
+        updated_at: new Date().toISOString()
+      })
+    ```
+
+    The README is saved to the user's history:
+
+    ```typescript app/utils/supabase.ts
+    export async function saveGeneratedReadme(
+      userId: string, 
+      repoUrl: string, 
+      readmeContent: string
+    ) {
+      const { error } = await supabase
+        .from('generated_readmes')
+        .insert({
+          user_id: userId,
+          repo_url: repoUrl,
+          readme_content: readmeContent
+        })
+    }
+    ```
+  </Step>
+
+  <Step title="Response to frontend">
+    The generated README is returned to the frontend with metadata:
+
+    ```typescript
+    return NextResponse.json({ 
+      readme,
+      inputTokens,
+      outputTokens,
+      warnings: gitIngestOutput.warnings,
+      limits: gitIngestOutput.limits
+    })
+    ```
+
+    The frontend displays the README with editing capabilities and triggers a confetti animation.
+  </Step>
+</Steps>
+
+## Core components
+
+### Frontend (Next.js + React)
+
+The main application page (`app/page.tsx`) handles:
+
+- User interface and interaction
+- Form submission and validation
+- Credit management UI
+- README history display
+- Markdown editing and preview
+
+```typescript app/page.tsx
+const [viewMode, setViewMode] = useState<'markdown' | 'preview'>('preview')
+const [readme, setReadme] = useState('')
+const [credits, setCredits] = useState(1)
+
+// Automatic credit refresh every 30 seconds
+useEffect(() => {
+  const interval = setInterval(async () => {
+    const response = await fetch('/api/credits');
+    const data = await response.json();
+    setCredits(data.credits);
+  }, 30000);
+  return () => clearInterval(interval);
+}, [isSignedIn, userId]);
+```
+
+### API layer (Next.js API Routes)
+
+Key API endpoints:
+
+<AccordionGroup>
+  <Accordion title="POST /api/generate">
+    Main endpoint for README generation.
+
+    **Request:**
+    ```json
+    {
+      "repoUrl": "https://github.com/username/repo"
+    }
+    ```
+
+    **Response:**
+    ```json
+    {
+      "readme": "# Repository Name\n\n...",
+      "inputTokens": 15000,
+      "outputTokens": 500,
+      "warnings": [],
+      "limits": { ... }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="GET/POST /api/credits">
+    Manages user credit balance.
+
+    **GET Response:**
+    ```json
+    {
+      "credits": 5
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="GET/POST /api/readme-history">
+    Retrieves and saves README history.
+
+    **GET Response:**
+    ```json
+    {
+      "history": [
+        {
+          "id": "uuid",
+          "repo_url": "https://github.com/...",
+          "readme_content": "...",
+          "created_at": "2026-02-28T20:00:00Z"
+        }
+      ]
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Python ingestion service
+
+The ingestion service runs independently and provides:
+
+- Repository cloning and analysis
+- File content extraction
+- Token estimation
+- Size and complexity limits
+
+```python
+MAX_INPUT_TOKENS = 250_000
+MAX_FILE_SIZE = # from gitingest config
+MAX_FILES = # from gitingest config
+MAX_DIRECTORY_DEPTH = # from gitingest config
+```
+
+### Database (Supabase)
+
+GitRead uses three main tables:
+
+**user_credits**
+```sql
+CREATE TABLE user_credits (
+  user_id TEXT PRIMARY KEY,
+  credits INTEGER NOT NULL DEFAULT 1,
+  updated_at TIMESTAMP WITH TIME ZONE
+);
+```
+
+**generated_readmes**
+```sql
+CREATE TABLE generated_readmes (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id TEXT NOT NULL,
+  repo_url TEXT NOT NULL,
+  readme_content TEXT NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+```
+
+**processed_stripe_events**
+```sql
+CREATE TABLE processed_stripe_events (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  event_id TEXT UNIQUE NOT NULL,
+  user_id TEXT NOT NULL,
+  credits INTEGER NOT NULL,
+  processed_at TIMESTAMP WITH TIME ZONE
+);
+```
+
+## Queue management
+
+GitRead implements a simple in-memory queue to handle concurrent requests:
+
+```typescript app/api/generate/route.ts
+const MAX_QUEUE_SIZE = 20;
+const requestQueue: (() => Promise<void>)[] = [];
+let processing = false;
+
+async function processQueue() {
+  if (processing) return;
+  processing = true;
+  while (requestQueue.length > 0) {
+    const next = requestQueue.shift();
+    if (next) await next();
+  }
+  processing = false;
+}
+
+// If queue is full, return 429
+if (requestQueue.length >= MAX_QUEUE_SIZE) {
+  return NextResponse.json({ 
+    error: 'Server is busy. Please try again in a few moments.' 
+  }, { status: 429 });
+}
+```
+
+## Error handling
+
+Comprehensive error handling at each layer:
+
+<CodeGroup>
+```typescript Frontend errors
+// Display user-friendly error messages with icons
+if (data.error?.includes('private')) {
+  setErrorMessage('🔒 Repository not found or is private.');
+} else if (data.error?.includes('rate limit')) {
+  setErrorMessage('🚫 API rate limit exceeded.');
+} else if (data.error?.includes('timed out')) {
+  setErrorMessage('⏱️ Request timed out.');
+}
+```
+
+```typescript API errors
+// Validate and sanitize errors before sending to client
+let errorMessage = error.message;
+if (errorMessage.length > 150) {
+  if (errorMessage.includes("Repository not found")) {
+    errorMessage = "Repository not found or is private.";
+  } else if (errorMessage.includes("rate limit")) {
+    errorMessage = "API rate limit exceeded.";
+  }
+}
+```
+
+```python Python service errors
+# Improved error detection
+if "not found" in error_message.lower():
+    error_message = "Repository not found or is private."
+elif "rate limit" in error_message.lower():
+    error_message = "GitHub API rate limit exceeded."
+```
+</CodeGroup>
+
+## Performance optimizations
+
+1. **Token estimation** - Calculate tokens before AI generation to avoid unnecessary API calls
+2. **Credit caching** - Refresh credits every 30 seconds instead of on every action
+3. **Temporary files** - Use system temp directory for repository processing
+4. **Response streaming** - Large README content is handled efficiently
+5. **Queue system** - Prevents server overload during high traffic
+
+## Security measures
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="shield-check">
+    - Clerk-based user authentication
+    - Session validation on every API request
+    - Secure token handling
+  </Card>
+  <Card title="URL validation" icon="link">
+    - Strict GitHub URL format checking
+    - Path traversal prevention
+    - Query parameter blocking
+  </Card>
+  <Card title="API keys" icon="key">
+    - Environment variable storage
+    - Service role separation
+    - API key authentication for microservices
+  </Card>
+  <Card title="Rate limiting" icon="gauge-high">
+    - Per-user cooldown periods
+    - Queue-based request throttling
+    - Maximum concurrent request limits
+  </Card>
+</CardGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Local development"
+    icon="laptop-code"
+    href="/guides/local-development"
+  >
+    Set up GitRead for local development and testing
+  </Card>
+  <Card
+    title="API reference"
+    icon="code"
+    href="/api/overview"
+  >
+    Detailed API documentation and integration guides
+  </Card>
+  <Card
+    title="Environment variables"
+    icon="sliders"
+    href="/guides/environment-variables"
+  >
+    Complete guide to configuration options
+  </Card>
+  <Card
+    title="Deployment"
+    icon="rocket"
+    href="/guides/deployment"
+  >
+    Deploy your own instance of GitRead
+  </Card>
+</CardGroup>

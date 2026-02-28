@@ -1,0 +1,221 @@
+---
+title: Credits
+description: Manage user credits for README generation
+---
+
+## GET /api/credits
+
+Retrieves the current credit balance for the authenticated user.
+
+### Authentication
+
+This endpoint requires authentication. Include valid Clerk authentication credentials in your request.
+
+### Response
+
+<ResponseField name="credits" type="number">
+  The current number of credits available for the user. Returns 0 if no credits record exists.
+</ResponseField>
+
+### Code examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET https://gitread.com/api/credits \
+  -H "Authorization: Bearer YOUR_AUTH_TOKEN"
+```
+
+```javascript JavaScript
+const response = await fetch('/api/credits', {
+  method: 'GET',
+  headers: {
+    'Content-Type': 'application/json',
+  }
+});
+
+const data = await response.json();
+console.log(`You have ${data.credits} credits`);
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    'https://gitread.com/api/credits',
+    headers={'Authorization': 'Bearer YOUR_AUTH_TOKEN'}
+)
+
+data = response.json()
+print(f"You have {data['credits']} credits")
+```
+
+</CodeGroup>
+
+### Response example
+
+```json
+{
+  "credits": 5
+}
+```
+
+### Error responses
+
+<ResponseField name="401" type="Unauthorized">
+  Authentication required
+  
+  ```json
+  {
+    "error": "Unauthorized"
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="500" type="Internal Server Error">
+  Error fetching credits from database
+  
+  ```json
+  {
+    "error": "Error fetching credits"
+  }
+  ```
+</ResponseField>
+
+---
+
+## POST /api/credits
+
+Updates the credit balance for the authenticated user. This endpoint is typically used internally by the system for credit management.
+
+### Authentication
+
+This endpoint requires authentication. Include valid Clerk authentication credentials in your request.
+
+### Request body
+
+<ParamField body="credits" type="number" required>
+  The new credit balance to set for the user. Must be a non-negative number.
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  Indicates whether the credit update was successful
+</ResponseField>
+
+<ResponseField name="credits" type="number">
+  The updated credit balance
+</ResponseField>
+
+### Code examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://gitread.com/api/credits \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_AUTH_TOKEN" \
+  -d '{
+    "credits": 10
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch('/api/credits', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    credits: 10
+  })
+});
+
+const data = await response.json();
+if (data.success) {
+  console.log(`Credits updated to ${data.credits}`);
+}
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    'https://gitread.com/api/credits',
+    json={'credits': 10},
+    headers={'Authorization': 'Bearer YOUR_AUTH_TOKEN'}
+)
+
+data = response.json()
+if data['success']:
+    print(f"Credits updated to {data['credits']}")
+```
+
+</CodeGroup>
+
+### Response example
+
+```json
+{
+  "success": true,
+  "credits": 10
+}
+```
+
+### Error responses
+
+<ResponseField name="400" type="Bad Request">
+  Invalid credits value provided
+  
+  ```json
+  {
+    "error": "Invalid credits value"
+  }
+  ```
+  
+  This error occurs when:
+  - Credits value is not a number
+  - Credits value is negative
+</ResponseField>
+
+<ResponseField name="401" type="Unauthorized">
+  Authentication required
+  
+  ```json
+  {
+    "error": "Unauthorized"
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="500" type="Internal Server Error">
+  Error updating credits in database
+  
+  ```json
+  {
+    "error": "Error updating credits"
+  }
+  ```
+  
+  or
+  
+  ```json
+  {
+    "error": "Unexpected error updating credits"
+  }
+  ```
+</ResponseField>
+
+### Database operations
+
+The POST endpoint uses an `upsert` operation, which means:
+- If a credits record exists for the user, it will be updated
+- If no record exists, a new one will be created
+- The `updated_at` timestamp is automatically set to the current time
+
+### Credit pricing
+
+Credits can be purchased through the checkout endpoints. Current pricing:
+- **$1.25 per credit**
+- Each credit allows one README generation

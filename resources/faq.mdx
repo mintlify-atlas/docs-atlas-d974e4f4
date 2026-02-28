@@ -1,0 +1,96 @@
+---
+title: Frequently asked questions
+description: Common questions about GitRead and how to use it effectively
+---
+
+## Credits and usage
+
+<AccordionGroup>
+  <Accordion title="How many credits do I get when I sign up?">
+    New users receive 1 free credit when they create an account. This allows you to generate your first README and try out the service.
+  </Accordion>
+
+  <Accordion title="How much does each README generation cost?">
+    Each README generation consumes 1 credit from your account balance. Your credits are deducted only after a successful generation.
+  </Accordion>
+
+  <Accordion title="What happens if I run out of credits?">
+    When your credit balance reaches 0, you'll need to purchase additional credits to continue generating READMEs. You can purchase credits directly from the application using Stripe.
+  </Accordion>
+
+  <Accordion title="How much do additional credits cost?">
+    Credits are priced at $1.25 per credit. You can purchase credits in bundles through the secure Stripe checkout process.
+  </Accordion>
+
+  <Accordion title="Are my credits refundable?">
+    Please refer to our refund policy page for detailed information about credit refunds and payment policies.
+  </Accordion>
+</AccordionGroup>
+
+## Repository requirements
+
+<AccordionGroup>
+  <Accordion title="What type of repositories can I use?">
+    GitRead works with public GitHub repositories. The repository URL must be in the format: `https://github.com/username/repository`
+  </Accordion>
+
+  <Accordion title="Can I use private repositories?">
+    No, GitRead currently only supports public GitHub repositories. Private repositories cannot be accessed by the generation service.
+  </Accordion>
+
+  <Accordion title="Are there size limits for repositories?">
+    Yes, repositories have the following limits:
+    - Maximum token limit: 900,000 tokens
+    - Maximum file size varies based on repository structure
+    - Maximum total size and file count limits apply
+    
+    If your repository exceeds these limits, you'll receive an error message with details.
+  </Accordion>
+
+  <Accordion title="How long does README generation take?">
+    Generation time varies based on repository size and current server load. Small to medium repositories typically take 30-60 seconds. Larger repositories may take several minutes.
+  </Accordion>
+</AccordionGroup>
+
+## Features and functionality
+
+<AccordionGroup>
+  <Accordion title="Can I edit the generated README?">
+    Yes, GitRead includes an interactive editor that lets you modify the generated markdown directly in your browser. You can switch between markdown view and preview mode.
+  </Accordion>
+
+  <Accordion title="How do I save or download my README?">
+    You can:
+    - Copy the markdown to your clipboard using the Copy button
+    - Download it as a `.md` file
+    - View it in your README history if you're signed in
+  </Accordion>
+
+  <Accordion title="Where can I find my previously generated READMEs?">
+    All authenticated users have access to their README history. Your generated READMEs are automatically saved and can be accessed from your history panel.
+  </Accordion>
+
+  <Accordion title="What AI model powers GitRead?">
+    GitRead uses Google's Gemini model (specifically gemini-2.5-pro-preview-03-25) via the OpenRouter API to generate high-quality, comprehensive README files.
+  </Accordion>
+
+  <Accordion title="Can I use example repositories to test?">
+    Yes, GitRead provides pre-selected example repositories that you can use to quickly test the functionality without entering your own repository URL.
+  </Accordion>
+</AccordionGroup>
+
+## Account and authentication
+
+<AccordionGroup>
+  <Accordion title="Do I need an account to use GitRead?">
+    Yes, authentication is required to generate README files. GitRead uses Clerk for secure sign-in and sign-up.
+  </Accordion>
+
+  <Accordion title="How is my data stored?">
+    User credits and README history are stored securely in a Supabase PostgreSQL database with Row Level Security (RLS) policies to protect your data.
+  </Accordion>
+
+  <Accordion title="Can I use GitRead on different domains?">
+    Yes, GitRead supports multiple domains (such as `gitread.com` and `generatemyreadme.com`) that redirect to the primary service at `gitread.dev`.
+  </Accordion>
+</AccordionGroup>

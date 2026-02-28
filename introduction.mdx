@@ -1,0 +1,116 @@
+---
+title: Introduction
+description: Transform your GitHub repositories into professional README files using AI-powered analysis and generation
+---
+
+<img
+  className="block dark:hidden"
+  src="/images/hero-light.png"
+  alt="GitRead Hero Light"
+/>
+<img
+  className="hidden dark:block"
+  src="/images/hero-dark.png"
+  alt="GitRead Hero Dark"
+/>
+
+## Welcome to GitRead
+
+GitRead is an AI-powered application that automatically generates professional README files for your GitHub repositories. Simply provide a link to a public GitHub repository, and GitRead will analyze its content, structure, and purpose to create a comprehensive and well-formatted README.md file.
+
+This tool saves developers time and effort in documenting their projects, ensuring that every repository can have a high-quality README with minimal manual intervention.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card
+    title="AI-powered generation"
+    icon="sparkles"
+    href="/features/ai-generation"
+  >
+    Leverages Google's Gemini via OpenRouter to understand your code and generate descriptive READMEs
+  </Card>
+  <Card
+    title="Credit system"
+    icon="coins"
+    href="/features/credit-system"
+  >
+    Fair usage with initial free credit and flexible purchasing options via Stripe
+  </Card>
+  <Card
+    title="Interactive editor"
+    icon="pen-to-square"
+    href="/features/history-editor"
+  >
+    Edit generated READMEs in real-time with markdown and preview modes
+  </Card>
+  <Card
+    title="README history"
+    icon="clock-rotate-left"
+    href="/features/history-editor"
+  >
+    Access and manage all your previously generated READMEs
+  </Card>
+</CardGroup>
+
+## How it works
+
+GitRead combines multiple technologies to deliver high-quality README files:
+
+1. **Repository ingestion** - GitRead uses a Python-based service powered by the `gitingest` library to clone and analyze your repository structure
+2. **AI analysis** - The processed content is sent to Google's Gemini model through OpenRouter for intelligent README generation
+3. **Interactive editing** - View, edit, and download your generated README with full markdown support
+
+<Note>
+  New users receive **1 free credit** to try GitRead. Each README generation costs 1 credit.
+</Note>
+
+## Technology stack
+
+GitRead is built with modern, scalable technologies:
+
+- **Frontend**: Next.js 14, React, TypeScript, Tailwind CSS
+- **Backend**: Next.js API Routes (Node.js)
+- **AI Model**: Google Gemini 2.5 Pro via OpenRouter
+- **Repository Ingestion**: Custom Python API using `gitingest` library
+- **Authentication**: Clerk
+- **Database**: Supabase (PostgreSQL)
+- **Payments**: Stripe
+
+## Getting started
+
+<CardGroup cols={2}>
+  <Card
+    title="Quickstart"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Get from signup to your first README in under 2 minutes
+  </Card>
+  <Card
+    title="How it works"
+    icon="diagram-project"
+    href="/how-it-works"
+  >
+    Deep dive into GitRead's architecture and workflow
+  </Card>
+</CardGroup>
+
+## Example repositories
+
+Try GitRead with these example repositories to see it in action:
+
+- `vmath20/IsoPath`
+- `marktext/marktext`
+- `3b1b/manim`
+- `mark3labs/mcp-go`
+
+## Support
+
+Need help? We're here for you:
+
+- Check our [FAQ](/resources/faq) for common questions
+- Browse [troubleshooting guides](/resources/troubleshooting)
+- Contact us at [koyalhq@gmail.com](mailto:koyalhq@gmail.com)
+
+Made with ❤️ by [@koyalhq](https://twitter.com/koyalhq)
